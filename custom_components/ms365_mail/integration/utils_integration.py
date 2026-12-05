@@ -23,7 +23,7 @@ warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
 
 def clean_html(html):
     """Clean the HTML."""
-    soup = BeautifulSoup(html, features="html.parser")
+    soup = BeautifulSoup(html, features="lxml")
     if body := soup.find("body"):
         # get text
         text = body.get_text()
@@ -48,30 +48,28 @@ def parse_email(mail, html_body, show_body, cached=None):
     (it is only requested when it is shown) there is nothing to parse and
     nothing is reused.
 
-    Returns a tuple of (raw body, has_attachments, body to show or None).
+    Returns a tuple of (last_modified, body to show or None).
     """
-    raw_body = mail.body
-    if raw_body and cached is not None and cached[0] == raw_body:
+    last_modified = mail.modified
+    if last_modified and cached is not None and cached[0] == last_modified:
         return cached
 
-    # has_attachments parses the body to look for inline attachments
-    has_attachments = mail.has_attachments
     body = None
     if show_body or html_body:
-        body = _safe_html(raw_body) if html_body else clean_html(raw_body)
-    return (raw_body, has_attachments, body)
+        body = _safe_html(mail.body) if html_body else clean_html(mail.body)
+    return (last_modified, body)
 
 
 def get_email_attributes(mail, download_attachments, parsed):
     """Get the email attributes."""
-    _, has_attachments, body = parsed
+    _, body = parsed
     data = {
         "subject": mail.subject,
         "received": mail.received.strftime(DATETIME_FORMAT),
         "to": [x.address for x in mail.to],
         "cc": [x.address for x in mail.cc],
         "sender": mail.sender.address,
-        "has_attachments": has_attachments,
+        "has_attachments": mail.has_attachments,
         "importance": mail.importance.value,
         "is_read": mail.is_read,
         "flag": {
@@ -92,7 +90,7 @@ def get_email_attributes(mail, download_attachments, parsed):
 
 def _safe_html(html):
     """Make the HTML safe."""
-    soup = BeautifulSoup(html, features="html.parser")
+    soup = BeautifulSoup(html, features="lxml")
     if soup.find("body"):
         blacklist = ["script", "style"]
         for tag in soup.find_all():

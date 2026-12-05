@@ -214,9 +214,7 @@ class MS365MailSensor(MS365Entity, SensorEntity):
             for x in data
         }
         return [
-            get_email_attributes(
-                x, self._fetch_attachments, self._parsed[x.object_id]
-            )
+            get_email_attributes(x, self._fetch_attachments, self._parsed[x.object_id])
             for x in data
         ]
 
@@ -349,6 +347,7 @@ async def _async_build_base_query(sensor_conf, builder):
         "importance",
         "is_read",
         "flag",
+        "lastModifiedDateTime",
     )
     if show_body or html_body:
         query = query & builder.select(
