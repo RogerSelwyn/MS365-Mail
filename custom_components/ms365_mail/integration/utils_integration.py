@@ -21,10 +21,18 @@ from .const_integration import (
 warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
 
 
-def clean_html(html):
+def clean_html(html, safe_html=False):
     """Clean the HTML."""
-    soup = BeautifulSoup(html, features="lxml")
+    soup = BeautifulSoup(html, features="html.parser")
     if body := soup.find("body"):
+        if safe_html:
+            blacklist = ["script", "style"]
+            for tag in soup.find_all():
+                if tag.name.lower() in blacklist:
+                    # blacklisted tags are removed in their entirety
+                    tag.extract()
+            return str(body)
+
         # get text
         text = body.get_text()
 
@@ -50,13 +58,14 @@ def parse_email(mail, html_body, show_body, cached=None):
 
     Returns a tuple of (last_modified, body to show or None).
     """
+
     last_modified = mail.modified
     if last_modified and cached is not None and cached[0] == last_modified:
         return cached
 
     body = None
     if show_body or html_body:
-        body = _safe_html(mail.body) if html_body else clean_html(mail.body)
+        body = clean_html(mail.body, safe_html=html_body)
     return (last_modified, body)
 
 
@@ -86,19 +95,6 @@ def get_email_attributes(mail, download_attachments, parsed):
         data["attachments"] = [x.name for x in mail.attachments]
 
     return data
-
-
-def _safe_html(html):
-    """Make the HTML safe."""
-    soup = BeautifulSoup(html, features="lxml")
-    if soup.find("body"):
-        blacklist = ["script", "style"]
-        for tag in soup.find_all():
-            if tag.name.lower() in blacklist:
-                # blacklisted tags are removed in their entirety
-                tag.extract()
-        return str(soup.find("body"))
-    return html
 
 
 def build_message(hass: HomeAssistant, data, message, new_message_attachments):
