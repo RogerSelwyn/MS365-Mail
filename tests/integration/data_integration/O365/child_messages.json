@@ -4,6 +4,7 @@
     {
         "@odata.etag": "W/\"fake_tag3\"",
         "id": "mail1",
+        "lastModifiedDateTime": "2026-12-03T11:08:51Z",
         "receivedDateTime": "2024-11-04T15:08:21Z",
         "hasAttachments": true,
         "subject": "Subject3",

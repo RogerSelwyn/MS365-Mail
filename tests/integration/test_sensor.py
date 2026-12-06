@@ -177,7 +177,12 @@ async def test_html_parsed_once(
         assert mock_clean_html.call_count == 2
 
         # A changed body is parsed again
-        requests_mock.get(URL.INBOX.value, text=messages.replace("Some very simple test text", "Changed text"))
+        requests_mock.get(
+            URL.INBOX.value,
+            text=messages.replace("Some very simple test text", "Changed text").replace(
+                "2026-12-01T11:08:51Z", "2026-12-01T12:08:51Z"
+            ),
+        )
         await coordinator.async_refresh()
         await hass.async_block_till_done()
         assert hass.states.get("sensor.test_mail").attributes["data"][0]["body"] == "Changed text"
