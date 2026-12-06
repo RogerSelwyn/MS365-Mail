@@ -29,6 +29,7 @@ from .const_integration import (
     ATTR_FROM,
     ATTR_IMPORTANCE,
     ATTR_INTERNALREPLY,
+    ATTR_PARSED,
     ATTR_START,
     ATTR_STATE,
     ATTR_TO,
@@ -62,7 +63,6 @@ from .utils_integration import (
     clean_html,
     cleanup,
     get_email_attributes,
-    parse_email,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -176,11 +176,8 @@ class MS365MailSensor(MS365Entity, SensorEntity):
         download_attachments = subentry.data.get(CONF_DOWNLOAD_ATTACHMENTS)
         save_attachments = subentry.data.get(CONF_SAVE_ATTACHMENTS)
         self._fetch_attachments = download_attachments or save_attachments
-        self._html_body = subentry.data.get(CONF_HTML_BODY)
-        self._show_body = subentry.data.get(CONF_SHOW_BODY)
         self._state = None
         self._extra_attributes = None
-        self._parsed = {}
         self._update_status()
 
     @property
@@ -198,23 +195,17 @@ class MS365MailSensor(MS365Entity, SensorEntity):
         self.async_write_ha_state()
 
     def _update_status(self) -> None:
-        data = self.coordinator.data[self.entity_key][ATTR_DATA]
-        attrs = self._get_attributes(data)
+        key = self.coordinator.data[self.entity_key]
+        attrs = self._get_attributes(key)
         attrs.sort(key=itemgetter("received"), reverse=True)
         self._state = len(attrs)
         self._extra_attributes = {ATTR_DATA: attrs}
 
-    def _get_attributes(self, data):
-        # Only parse the HTML of emails not seen on the previous update, and
-        # forget the emails that are no longer returned.
-        self._parsed = {
-            x.object_id: parse_email(
-                x, self._html_body, self._show_body, self._parsed.get(x.object_id)
-            )
-            for x in data
-        }
+    def _get_attributes(self, key):
+        data = key[ATTR_DATA]
+        parsed = key[ATTR_PARSED]
         return [
-            get_email_attributes(x, self._fetch_attachments, self._parsed[x.object_id])
+            get_email_attributes(x, self._fetch_attachments, parsed[x.object_id])
             for x in data
         ]
 

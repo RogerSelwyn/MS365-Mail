@@ -47,7 +47,7 @@ def clean_html(html, safe_html=False):
     return html
 
 
-def parse_email(mail, html_body, show_body, cached=None):
+async def async_parse_email(mail, html_body, show_body, cached=None):
     """Get the email attributes that require the HTML body to be parsed.
 
     Parsing the body with BeautifulSoup is expensive and this is called from
@@ -61,12 +61,12 @@ def parse_email(mail, html_body, show_body, cached=None):
 
     last_modified = mail.modified
     if last_modified and cached is not None and cached[0] == last_modified:
-        return cached
+        return (mail.object_id, cached[0], cached[1])
 
     body = None
     if show_body or html_body:
         body = clean_html(mail.body, safe_html=html_body)
-    return (last_modified, body)
+    return (mail.object_id, last_modified, body)
 
 
 def get_email_attributes(mail, download_attachments, parsed):

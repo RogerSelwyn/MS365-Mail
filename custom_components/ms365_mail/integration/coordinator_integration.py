@@ -1,5 +1,6 @@
 """Sensor processing."""
 
+import asyncio
 from datetime import timedelta
 import functools as ft
 import logging
@@ -8,18 +9,21 @@ from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from O365.utils.query import QueryBuilder  # pylint: disable=no-name-in-module, import-error
+from O365.utils.query import QueryBuilder
 
 from ..const import ATTR_DATA, CONF_ENTITY_KEY, CONF_ENTITY_NAME, CONF_ENTITY_TYPE
 from .const_integration import (
     ATTR_AUTOREPLIESSETTINGS,
+    ATTR_PARSED,
     ATTR_STATE,
     CONF_DOWNLOAD_ATTACHMENTS,
     CONF_FOLDER,
+    CONF_HTML_BODY,
     CONF_MAX_ITEMS,
     CONF_MS365_MAIL_FOLDER,
     CONF_QUERY,
     CONF_SAVE_ATTACHMENTS,
+    CONF_SHOW_BODY,
     SENSOR_AUTO_REPLY,
     SENSOR_EMAIL,
 )
@@ -28,6 +32,7 @@ from .filemgmt_integration import (
     save_attachments_to_disk,
 )
 from .sensor_integration import async_build_mail_query
+from .utils_integration import async_parse_email
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -147,9 +152,12 @@ class MS365EmailSensorCoordinator(DataUpdateCoordinator):
         save_attachments = self.subentry.data.get(CONF_SAVE_ATTACHMENTS)
         fetch_attachments = download_attachments or save_attachments
         max_items = self.subentry.data.get(CONF_MAX_ITEMS, 5)
+        html_body = self.subentry.data.get(CONF_HTML_BODY)
+        show_body = self.subentry.data.get(CONF_SHOW_BODY)
         mail_folder = key[CONF_MS365_MAIL_FOLDER]
         entity_key = key[CONF_ENTITY_KEY]
         query = key[CONF_QUERY]
+        parsed = key.get(ATTR_PARSED, {})
 
         data = await self.hass.async_add_executor_job(  # pylint: disable=no-member
             ft.partial(
@@ -159,13 +167,26 @@ class MS365EmailSensorCoordinator(DataUpdateCoordinator):
                 download_attachments=fetch_attachments,
             )
         )
+
+        data = await self.hass.async_add_executor_job(list, data)
+        # Only parse the HTML of emails not seen on the previous update, and
+        # forget the emails that are no longer returned.
+        tasks = [
+            async_parse_email(x, html_body, show_body, parsed.get(x.object_id))
+            for x in data
+        ]
+        parsed_data = await asyncio.gather(*tasks)
+        parsed_dict = {x[0]: (x[1], x[2]) for x in parsed_data}
+
         self._data[entity_key] = {
-            ATTR_DATA: await self.hass.async_add_executor_job(list, data)
+            ATTR_DATA: data,
+            ATTR_PARSED: parsed_dict,
         }
         if save_attachments:
             await self.hass.async_add_executor_job(
                 save_attachments_to_disk, self._hass, self._data[entity_key][ATTR_DATA]
             )
+        key[ATTR_PARSED] = parsed_dict
 
 
 class MS365AutoReplySensorCoordinator(DataUpdateCoordinator):
