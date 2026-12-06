@@ -2,12 +2,9 @@
 
 ## v1.15.4 (2026/12/06)
 ### 🐛 Fixes
-- [Only parse the HTML of new or changed emails](https://github.com/RogerSelwyn/MS365-Mail/commit/70013be2997bfcf9e873ca644e55caf5e40a9cc5) - @amiel-35
+- [Only parse the HTML of new or changed emails](https://github.com/RogerSelwyn/MS365-Mail/pull/115) - @amiel-35
 
 ### 🧰 Maintenance
-- [Use lastModifiedDateTime to reduce data cached](https://github.com/RogerSelwyn/MS365-Mail/commit/8f5201b9dae746d4cbee176bfb4677cba6c3d69d) - @RogerSelwyn
-- [Retain html.parser and de-duplicate code](https://github.com/RogerSelwyn/MS365-Mail/commit/a6172ea027cdb46072fd9a520d69ffd9609f0467) - @RogerSelwyn
-- [Move BS4 for html body to async](https://github.com/RogerSelwyn/MS365-Mail/commit/d4bf5fdba970ffe907576d6c9e362a833a1e4a9b) - @RogerSelwyn
 - [Move autoreply parsing outside the event loop and cache](https://github.com/RogerSelwyn/MS365-Mail/commit/81ab06377b1546750aca60fdd13c964bf155563b) - @RogerSelwyn
 - [Sourcery code recommendation](https://github.com/RogerSelwyn/MS365-Mail/commit/1c7fa4fd3953eacbb8b43fb219ce93c7464eb455) - @RogerSelwyn
 
@@ -20,14 +17,9 @@
 
 ### ✅ Test
 - [Bring tests back inline with base](https://github.com/RogerSelwyn/MS365-Mail/commit/300263854e17cb37c2e06d3cf1c48a61423b3513) - @RogerSelwyn
-- [Check the HTML of an email is only parsed once](https://github.com/RogerSelwyn/MS365-Mail/commit/10f3977cfbe2baeaaa04465bf9c811963b3a50ff) - @amiel-35
-- [Modify tests for changed updated message checks](https://github.com/RogerSelwyn/MS365-Mail/commit/283172b743c13bb94de679756722ad0040bb01b1) - @RogerSelwyn
-- [Add tests to PR](https://github.com/RogerSelwyn/MS365-Mail/commit/113ee29e7e520298072c5f6dbe2659b05bd02058) - @RogerSelwyn
 
 ### 🔖 Release
 - [Release v1.15.4](https://github.com/RogerSelwyn/MS365-Mail/commit/ce36da013a304caf7fa768a86927f29eaf1dbbff) - @RogerSelwyn
-
-
 
 
 ## v1.15.3 (2026/11/20)
