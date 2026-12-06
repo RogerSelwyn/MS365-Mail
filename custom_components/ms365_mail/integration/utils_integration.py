@@ -63,9 +63,10 @@ async def async_parse_email(mail, html_body, show_body, cached=None):
     if last_modified and cached is not None and cached[0] == last_modified:
         return (mail.object_id, cached[0], cached[1])
 
-    body = None
     if show_body or html_body:
         body = await async_clean_html(mail.body, safe_html=html_body)
+    else:
+        body = None
     return (mail.object_id, last_modified, body)
 
 
