@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.15.4 (2026/12/06)
+### 🐛 Fixes
+- [Only parse the HTML of new or changed emails](https://github.com/RogerSelwyn/MS365-Mail/commit/70013be2997bfcf9e873ca644e55caf5e40a9cc5) - @amiel-35
+
+### 🧰 Maintenance
+- [Use lastModifiedDateTime to reduce data cached](https://github.com/RogerSelwyn/MS365-Mail/commit/8f5201b9dae746d4cbee176bfb4677cba6c3d69d) - @RogerSelwyn
+- [Retain html.parser and de-duplicate code](https://github.com/RogerSelwyn/MS365-Mail/commit/a6172ea027cdb46072fd9a520d69ffd9609f0467) - @RogerSelwyn
+- [Move BS4 for html body to async](https://github.com/RogerSelwyn/MS365-Mail/commit/d4bf5fdba970ffe907576d6c9e362a833a1e4a9b) - @RogerSelwyn
+- [Move autoreply parsing outside the event loop and cache](https://github.com/RogerSelwyn/MS365-Mail/commit/81ab06377b1546750aca60fdd13c964bf155563b) - @RogerSelwyn
+- [Sourcery code recommendation](https://github.com/RogerSelwyn/MS365-Mail/commit/1c7fa4fd3953eacbb8b43fb219ce93c7464eb455) - @RogerSelwyn
+
+### ⬆️ Dependencies
+- [update github/codeql-action action to v4.39.4 (#109)](https://github.com/RogerSelwyn/MS365-Mail/commit/23953418949c1a49fc2b02f6e65e8b6da99cafb9) - @renovate[bot]
+- [update astral-sh/setup-uv action to v10.4.0 (#110)](https://github.com/RogerSelwyn/MS365-Mail/commit/eb0475e9906e691d238b4bc7e673ff51b457f788) - @renovate[bot]
+- [update github/codeql-action action to v4.39.5 (#113)](https://github.com/RogerSelwyn/MS365-Mail/commit/708455fb3b723eb867abb684b383486fdae1e2b2) - @renovate[bot]
+- [update astral-sh/setup-uv action to v10.4.1 (#116)](https://github.com/RogerSelwyn/MS365-Mail/commit/bf51244da69afa7b2aff54415f5b3001e87138bf) - @renovate[bot]
+- [update astral-sh/setup-uv action to v10.4.2 (#117)](https://github.com/RogerSelwyn/MS365-Mail/commit/313177d1afbc84cb6a1a128e69fdfac090ac9948) - @renovate[bot]
+
+### ✅ Test
+- [Bring tests back inline with base](https://github.com/RogerSelwyn/MS365-Mail/commit/300263854e17cb37c2e06d3cf1c48a61423b3513) - @RogerSelwyn
+- [Check the HTML of an email is only parsed once](https://github.com/RogerSelwyn/MS365-Mail/commit/10f3977cfbe2baeaaa04465bf9c811963b3a50ff) - @amiel-35
+- [Modify tests for changed updated message checks](https://github.com/RogerSelwyn/MS365-Mail/commit/283172b743c13bb94de679756722ad0040bb01b1) - @RogerSelwyn
+- [Add tests to PR](https://github.com/RogerSelwyn/MS365-Mail/commit/113ee29e7e520298072c5f6dbe2659b05bd02058) - @RogerSelwyn
+
+### 🔖 Release
+- [Release v1.15.4](https://github.com/RogerSelwyn/MS365-Mail/commit/ce36da013a304caf7fa768a86927f29eaf1dbbff) - @RogerSelwyn
+
+
+
+
 ## v1.15.3 (2026/11/20)
 ### 🐛 Fixes
 - [Fix unique id migration for all entities](https://github.com/RogerSelwyn/MS365-Mail/commit/f14058e6a054b507a80736b8cf368b6bbdc7de1b) - @RogerSelwyn
