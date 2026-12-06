@@ -14,6 +14,8 @@ from O365.utils.query import QueryBuilder
 from ..const import ATTR_DATA, CONF_ENTITY_KEY, CONF_ENTITY_NAME, CONF_ENTITY_TYPE
 from .const_integration import (
     ATTR_AUTOREPLIESSETTINGS,
+    ATTR_EXTERNALREPLY,
+    ATTR_INTERNALREPLY,
     ATTR_PARSED,
     ATTR_STATE,
     CONF_DOWNLOAD_ATTACHMENTS,
@@ -32,7 +34,7 @@ from .filemgmt_integration import (
     save_attachments_to_disk,
 )
 from .sensor_integration import async_build_mail_query
-from .utils_integration import async_parse_email
+from .utils_integration import async_clean_html, async_parse_email
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -214,6 +216,7 @@ class MS365AutoReplySensorCoordinator(DataUpdateCoordinator):
         self.keys = []
         self._data = {}
         self._entity_name = f"{entry.data[CONF_ENTITY_NAME]}"
+        self._parsed = {}
 
     async def _async_setup(self):
         """Do the initial setup of the entities."""
@@ -247,7 +250,25 @@ class MS365AutoReplySensorCoordinator(DataUpdateCoordinator):
         if data := await self.hass.async_add_executor_job(
             self.account.mailbox().get_settings
         ):
+            ars = data.automaticrepliessettings
+            internal_message = await self._parse_message(
+                ars.internal_reply_message, ATTR_INTERNALREPLY
+            )
+            external_message = await self._parse_message(
+                ars.external_reply_message, ATTR_EXTERNALREPLY
+            )
             self._data[entity_key] = {
-                ATTR_STATE: data.automaticrepliessettings.status.value,
-                ATTR_AUTOREPLIESSETTINGS: data.automaticrepliessettings,
+                ATTR_STATE: ars.status.value,
+                ATTR_AUTOREPLIESSETTINGS: ars,
+                ATTR_INTERNALREPLY: internal_message,
+                ATTR_EXTERNALREPLY: external_message,
             }
+
+    async def _parse_message(self, message, attribute):
+
+        if self._parsed.get(attribute) and self._parsed[attribute] == message:
+            return self._parsed[attribute]
+
+        parsed = await async_clean_html(message)
+        self._parsed[attribute] = parsed
+        return parsed

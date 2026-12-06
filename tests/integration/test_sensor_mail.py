@@ -1,5 +1,5 @@
 # pylint: disable=unused-argument,line-too-long,wrong-import-order
-"""Test main sensors testing."""
+"""Test main mail sensors testing."""
 
 from unittest.mock import patch
 
@@ -7,21 +7,15 @@ import pytest
 from requests_mock import Mocker
 
 from custom_components.ms365_mail.integration.const_integration import Attachment, ImportanceLevel, Unread
-from custom_components.ms365_mail.integration.utils_integration import clean_html
+from custom_components.ms365_mail.integration.utils_integration import async_clean_html
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from ..const import ENTITY_NAME
 from ..helpers.mock_config_entry import MS365MockConfigEntry
-from ..helpers.utils import check_entity_state, load_json, mock_call  # , utcnow
+from ..helpers.utils import check_entity_state, load_json, mock_call
 from .const_integration import URL
-from .data_integration.state import (
-    BASE_AUTOREPLY,
-    BASE_MESSAGES,
-    CHILD_MESSAGES,
-    CLEAN_HTML_MESSAGES,
-    SAFE_HTML_MESSAGES,
-)
+from .data_integration.state import BASE_MESSAGES, CHILD_MESSAGES, CLEAN_HTML_MESSAGES, SAFE_HTML_MESSAGES
 from .helpers_integration.mocks import MS365MOCKS
 from .helpers_integration.utils_integration import update_subentry
 
@@ -39,25 +33,6 @@ async def test_get_data(
     assert len(entities) == 1
 
     check_entity_state(hass, "sensor.test_mail", "2", BASE_MESSAGES)
-
-
-@pytest.mark.parametrize(
-    "base_config_entry",
-    [{"enable_autoreply": True, "enable_update": True}],
-    indirect=True,
-)
-@pytest.mark.parametrize("base_token", ["Mail.Read Mail.Send MailboxSettings.ReadWrite"], indirect=True)
-async def test_get_autoreply(
-    hass: HomeAssistant,
-    setup_base_integration,
-    base_config_entry: MS365MockConfigEntry,
-    entity_registry: er.EntityRegistry,
-) -> None:
-    """Test get data."""
-    entities = er.async_entries_for_config_entry(entity_registry, base_config_entry.entry_id)
-    assert len(entities) == 2
-
-    check_entity_state(hass, "sensor.test_autoreply", "disabled", BASE_AUTOREPLY)
 
 
 async def test_get_query_build(
@@ -155,7 +130,7 @@ async def test_html_parsed_once(
     MS365MOCKS.standard_mocks(requests_mock)
     base_config_entry.add_to_hass(hass)
 
-    with patch(f"{UTILS}.clean_html", wraps=clean_html) as mock_clean_html:
+    with patch(f"{UTILS}.async_clean_html", wraps=async_clean_html) as mock_clean_html:
         await hass.config_entries.async_setup(base_config_entry.entry_id)
         await hass.async_block_till_done()
         coordinator = base_config_entry.runtime_data.coordinator[0]

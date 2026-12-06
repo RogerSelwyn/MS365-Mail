@@ -21,7 +21,7 @@ from .const_integration import (
 warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
 
 
-def clean_html(html, safe_html=False):
+async def async_clean_html(html, safe_html=False):
     """Clean the HTML."""
     soup = BeautifulSoup(html, features="html.parser")
     if body := soup.find("body"):
@@ -65,7 +65,7 @@ async def async_parse_email(mail, html_body, show_body, cached=None):
 
     body = None
     if show_body or html_body:
-        body = clean_html(mail.body, safe_html=html_body)
+        body = await async_clean_html(mail.body, safe_html=html_body)
     return (mail.object_id, last_modified, body)
 
 

@@ -60,7 +60,6 @@ from .schema_integration import (
 from .utils_integration import (
     build_attachments,
     build_message,
-    clean_html,
     cleanup,
     get_email_attributes,
 )
@@ -279,8 +278,12 @@ class MS365AutoReplySensor(MS365Entity, SensorEntity):
         """Return entity specific state attributes."""
         ars = self.coordinator.data[self.entity_key][ATTR_AUTOREPLIESSETTINGS]
         return {
-            ATTR_INTERNALREPLY: clean_html(ars.internal_reply_message),
-            ATTR_EXTERNALREPLY: clean_html(ars.external_reply_message),
+            ATTR_INTERNALREPLY: self.coordinator.data[self.entity_key][
+                ATTR_INTERNALREPLY
+            ],
+            ATTR_EXTERNALREPLY: self.coordinator.data[self.entity_key][
+                ATTR_EXTERNALREPLY
+            ],
             ATTR_EXTERNAL_AUDIENCE: ars.external_audience.value,
             ATTR_START: ars.scheduled_startdatetime.strftime(DATETIME_FORMAT),
             ATTR_END: ars.scheduled_enddatetime.strftime(DATETIME_FORMAT),
