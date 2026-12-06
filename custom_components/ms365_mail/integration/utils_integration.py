@@ -21,10 +21,18 @@ from .const_integration import (
 warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
 
 
-def clean_html(html):
+def clean_html(html, safe_html=False):
     """Clean the HTML."""
     soup = BeautifulSoup(html, features="html.parser")
     if body := soup.find("body"):
+        if safe_html:
+            blacklist = ["script", "style"]
+            for tag in soup.find_all():
+                if tag.name.lower() in blacklist:
+                    # blacklisted tags are removed in their entirety
+                    tag.extract()
+            return str(body)
+
         # get text
         text = body.get_text()
 
@@ -39,8 +47,31 @@ def clean_html(html):
     return html
 
 
-def get_email_attributes(mail, download_attachments, html_body, show_body):
+async def async_parse_email(mail, html_body, show_body, cached=None):
+    """Get the email attributes that require the HTML body to be parsed.
+
+    Parsing the body with BeautifulSoup is expensive and this is called from
+    the event loop on every coordinator refresh, so the previous result for
+    the email is reused for as long as its body is unchanged. Without a body
+    (it is only requested when it is shown) there is nothing to parse and
+    nothing is reused.
+
+    Returns a tuple of (last_modified, body to show or None).
+    """
+
+    last_modified = mail.modified
+    if last_modified and cached is not None and cached[0] == last_modified:
+        return (mail.object_id, cached[0], cached[1])
+
+    body = None
+    if show_body or html_body:
+        body = clean_html(mail.body, safe_html=html_body)
+    return (mail.object_id, last_modified, body)
+
+
+def get_email_attributes(mail, download_attachments, parsed):
     """Get the email attributes."""
+    _, body = parsed
     data = {
         "subject": mail.subject,
         "received": mail.received.strftime(DATETIME_FORMAT),
@@ -58,25 +89,12 @@ def get_email_attributes(mail, download_attachments, html_body, show_body):
         },
     }
 
-    if show_body or html_body:
-        data["body"] = _safe_html(mail.body) if html_body else clean_html(mail.body)
+    if body is not None:
+        data["body"] = body
     if download_attachments:
         data["attachments"] = [x.name for x in mail.attachments]
 
     return data
-
-
-def _safe_html(html):
-    """Make the HTML safe."""
-    soup = BeautifulSoup(html, features="html.parser")
-    if soup.find("body"):
-        blacklist = ["script", "style"]
-        for tag in soup.find_all():
-            if tag.name.lower() in blacklist:
-                # blacklisted tags are removed in their entirety
-                tag.extract()
-        return str(soup.find("body"))
-    return html
 
 
 def build_message(hass: HomeAssistant, data, message, new_message_attachments):

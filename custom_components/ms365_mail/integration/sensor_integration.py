@@ -29,6 +29,7 @@ from .const_integration import (
     ATTR_FROM,
     ATTR_IMPORTANCE,
     ATTR_INTERNALREPLY,
+    ATTR_PARSED,
     ATTR_START,
     ATTR_STATE,
     ATTR_TO,
@@ -175,8 +176,6 @@ class MS365MailSensor(MS365Entity, SensorEntity):
         download_attachments = subentry.data.get(CONF_DOWNLOAD_ATTACHMENTS)
         save_attachments = subentry.data.get(CONF_SAVE_ATTACHMENTS)
         self._fetch_attachments = download_attachments or save_attachments
-        self._html_body = subentry.data.get(CONF_HTML_BODY)
-        self._show_body = subentry.data.get(CONF_SHOW_BODY)
         self._state = None
         self._extra_attributes = None
         self._update_status()
@@ -196,17 +195,17 @@ class MS365MailSensor(MS365Entity, SensorEntity):
         self.async_write_ha_state()
 
     def _update_status(self) -> None:
-        data = self.coordinator.data[self.entity_key][ATTR_DATA]
-        attrs = self._get_attributes(data)
+        key = self.coordinator.data[self.entity_key]
+        attrs = self._get_attributes(key)
         attrs.sort(key=itemgetter("received"), reverse=True)
         self._state = len(attrs)
         self._extra_attributes = {ATTR_DATA: attrs}
 
-    def _get_attributes(self, data):
+    def _get_attributes(self, key):
+        data = key[ATTR_DATA]
+        parsed = key[ATTR_PARSED]
         return [
-            get_email_attributes(
-                x, self._fetch_attachments, self._html_body, self._show_body
-            )
+            get_email_attributes(x, self._fetch_attachments, parsed[x.object_id])
             for x in data
         ]
 
@@ -339,6 +338,7 @@ async def _async_build_base_query(sensor_conf, builder):
         "importance",
         "is_read",
         "flag",
+        "lastModifiedDateTime",
     )
     if show_body or html_body:
         query = query & builder.select(
