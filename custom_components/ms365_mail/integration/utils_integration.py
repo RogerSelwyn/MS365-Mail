@@ -21,9 +21,9 @@ from .const_integration import (
 warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
 
 
-async def async_clean_html(html, safe_html=False):
+async def async_clean_html(hass: HomeAssistant, html, safe_html=False):
     """Clean the HTML."""
-    soup = BeautifulSoup(html, features="html.parser")
+    soup = await hass.async_add_executor_job(BeautifulSoup, html, "html.parser")
     if body := soup.find("body"):
         if safe_html:
             blacklist = ["script", "style"]
@@ -47,7 +47,9 @@ async def async_clean_html(html, safe_html=False):
     return html
 
 
-async def async_parse_email(mail, html_body, show_body, cached=None):
+async def async_parse_email(
+    hass: HomeAssistant, mail, html_body, show_body, cached=None
+):
     """Get the email attributes that require the HTML body to be parsed.
 
     Parsing the body with BeautifulSoup is expensive and this is called from
@@ -64,7 +66,7 @@ async def async_parse_email(mail, html_body, show_body, cached=None):
         return (mail.object_id, cached[0], cached[1])
 
     if show_body or html_body:
-        body = await async_clean_html(mail.body, safe_html=html_body)
+        body = await async_clean_html(hass, mail.body, safe_html=html_body)
     else:
         body = None
     return (mail.object_id, last_modified, body)

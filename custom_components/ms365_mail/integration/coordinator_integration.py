@@ -174,7 +174,9 @@ class MS365EmailSensorCoordinator(DataUpdateCoordinator):
         # Only parse the HTML of emails not seen on the previous update, and
         # forget the emails that are no longer returned.
         tasks = [
-            async_parse_email(x, html_body, show_body, parsed.get(x.object_id))
+            async_parse_email(
+                self._hass, x, html_body, show_body, parsed.get(x.object_id)
+            )
             for x in data
         ]
         parsed_data = await asyncio.gather(*tasks)
@@ -269,6 +271,6 @@ class MS365AutoReplySensorCoordinator(DataUpdateCoordinator):
         if self._parsed.get(attribute) and self._parsed[attribute] == message:
             return self._parsed[attribute]
 
-        parsed = await async_clean_html(message)
+        parsed = await async_clean_html(self._hass, message)
         self._parsed[attribute] = parsed
         return parsed
