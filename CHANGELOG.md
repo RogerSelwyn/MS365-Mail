@@ -5,7 +5,7 @@
 - [Add public client auth method](https://github.com/RogerSelwyn/MS365-Mail/commit/6ccfe6ff57d534f5c643e2887ea6f6b0f62a90cb) - @RogerSelwyn
 
 ### 🐛 Fixes
-- [Ensure BS4 is outside the event loo[](https://github.com/RogerSelwyn/MS365-Mail/commit/3cbe7ea113a9591e732d105b418f47038f283ea9) - @RogerSelwyn
+- [Ensure BS4 is outside the event loop](https://github.com/RogerSelwyn/MS365-Mail/commit/3cbe7ea113a9591e732d105b418f47038f283ea9) - @RogerSelwyn
 - [Cache has_attachments result to reduce BS4 usage](https://github.com/RogerSelwyn/MS365-Mail/commit/a77f1dee91d602484e778a560e07ddce80b53266) - @RogerSelwyn
 
 ### 🧰 Maintenance
@@ -21,6 +21,7 @@
 
 ### 🔖 Release
 - [Release v1.16.0](https://github.com/RogerSelwyn/MS365-Mail/commit/4b2135b45944683096cd3c4d5e00249f85512640) - @RogerSelwyn
+
 
 
 
