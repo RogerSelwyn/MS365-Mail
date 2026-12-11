@@ -530,7 +530,9 @@ exclude_also = [
     'if not constraint and resource == "Presence"',
     'if operation == "ReadBasic"',
     'if self._check_higher_permissions\(permission\)',
-    'async_check_personal_account',
+    'async def async_check_personal_account',
+    '_LOGGER.warning\(ERROR_PERSONAL_ACCOUNT\)',
+    'errors\[error_key\] = "personal_account"',
     'build_entity_id',
     'if entry.version != 2 or entry.minor_version != 0'
 ]
