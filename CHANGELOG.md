@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.16.0 (2026/12/11)
+### ✨ Enhancements
+- [Add public client auth method](https://github.com/RogerSelwyn/MS365-Mail/commit/6ccfe6ff57d534f5c643e2887ea6f6b0f62a90cb) - @RogerSelwyn
+
+### 🐛 Fixes
+- [Ensure BS4 is outside the event loo[](https://github.com/RogerSelwyn/MS365-Mail/commit/3cbe7ea113a9591e732d105b418f47038f283ea9) - @RogerSelwyn
+- [Cache has_attachments result to reduce BS4 usage](https://github.com/RogerSelwyn/MS365-Mail/commit/a77f1dee91d602484e778a560e07ddce80b53266) - @RogerSelwyn
+
+### 🧰 Maintenance
+- [Add connectivity method](https://github.com/RogerSelwyn/MS365-Mail/commit/922cb5613cd6b752eb9aed83d89da833e3277ad9) - @RogerSelwyn
+- [Add further support for personal account checking](https://github.com/RogerSelwyn/MS365-Mail/commit/295f2f0d39d7772c48b1fbbda53f3500b25de72d) - @RogerSelwyn
+
+### ⬆️ Dependencies
+- [update github/codeql-action action to v4.39.6 (#118)](https://github.com/RogerSelwyn/MS365-Mail/commit/fda39cb88874daba3c7b85e250179c311f589cd6) - @renovate[bot]
+- [update dependency ruff to v0.17.7 (#119)](https://github.com/RogerSelwyn/MS365-Mail/commit/ab91f5eb2d4035a54ad6c10ff8df18fa7f79dd63) - @renovate[bot]
+
+### 📚 Documentation
+- [Exclude install instructions from marketplace readme](https://github.com/RogerSelwyn/MS365-Mail/commit/36710abb1078358499ff3224f8514f0bfb6ee230) - @RogerSelwyn
+
+### 🔖 Release
+- [Release v1.16.0](https://github.com/RogerSelwyn/MS365-Mail/commit/4b2135b45944683096cd3c4d5e00249f85512640) - @RogerSelwyn
+
+
+
+
 ## v1.15.4 (2026/12/06)
 ### 🐛 Fixes
 - [Only parse the HTML of new or changed emails](https://github.com/RogerSelwyn/MS365-Mail/pull/115) - @amiel-35
