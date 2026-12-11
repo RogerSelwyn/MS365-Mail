@@ -58,30 +58,32 @@ async def async_parse_email(
     (it is only requested when it is shown) there is nothing to parse and
     nothing is reused.
 
-    Returns a tuple of (last_modified, body to show or None).
+    Returns a tuple of (last_modified,  body to show or None, has_attachments).
     """
 
     last_modified = mail.modified
     if last_modified and cached is not None and cached[0] == last_modified:
-        return (mail.object_id, cached[0], cached[1])
+        return (mail.object_id, cached[0], cached[1], cached[2])
 
     if show_body or html_body:
         body = await async_clean_html(hass, mail.body, safe_html=html_body)
     else:
         body = None
-    return (mail.object_id, last_modified, body)
+
+    has_attachments = mail.has_attachments
+    return (mail.object_id, last_modified, body, has_attachments)
 
 
 def get_email_attributes(mail, download_attachments, parsed):
     """Get the email attributes."""
-    _, body = parsed
+    _, body, has_attachments = parsed
     data = {
         "subject": mail.subject,
         "received": mail.received.strftime(DATETIME_FORMAT),
         "to": [x.address for x in mail.to],
         "cc": [x.address for x in mail.cc],
         "sender": mail.sender.address,
-        "has_attachments": mail.has_attachments,
+        "has_attachments": has_attachments,
         "importance": mail.importance.value,
         "is_read": mail.is_read,
         "flag": {

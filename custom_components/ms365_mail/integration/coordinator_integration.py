@@ -180,7 +180,7 @@ class MS365EmailSensorCoordinator(DataUpdateCoordinator):
             for x in data
         ]
         parsed_data = await asyncio.gather(*tasks)
-        parsed_dict = {x[0]: (x[1], x[2]) for x in parsed_data}
+        parsed_dict = {x[0]: (x[1], x[2], x[3]) for x in parsed_data}
 
         self._data[entity_key] = {
             ATTR_DATA: data,
