@@ -63,7 +63,7 @@ async def async_parse_email(
 
     last_modified = mail.modified
     if last_modified and cached is not None and cached[0] == last_modified:
-        return (mail.object_id, cached[0], cached[1], cached[2])
+        return {mail.object_id: cached}
 
     if show_body or html_body:
         body = await async_clean_html(hass, mail.body, safe_html=html_body)
@@ -71,7 +71,7 @@ async def async_parse_email(
         body = None
 
     has_attachments = mail.has_attachments
-    return (mail.object_id, last_modified, body, has_attachments)
+    return {mail.object_id: (last_modified, body, has_attachments)}
 
 
 def get_email_attributes(mail, download_attachments, parsed):
