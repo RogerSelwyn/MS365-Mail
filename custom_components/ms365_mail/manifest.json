@@ -19,5 +19,5 @@
     "portalocker>=3.2.0",
     "oauthlib"
   ],
-  "version": "v1.15.4"
+  "version": "v1.16.0"
 }
