@@ -70,7 +70,9 @@ async def async_parse_email(
     else:
         body = None
 
-    has_attachments = mail.has_attachments
+    has_attachments = await hass.async_add_executor_job(
+        getattr, mail, "has_attachments"
+    )
     return {mail.object_id: (last_modified, body, has_attachments)}
 
 
