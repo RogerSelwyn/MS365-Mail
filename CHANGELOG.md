@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.16.1 (2026/12/12)
+### 🐛 Fixes
+- [Move has_attachments retrieval outside the event loop](https://github.com/RogerSelwyn/MS365-Mail/commit/294668af7f2d1d706734cc577fb7b149c64be8a3) - @RogerSelwyn
+
+### 🧰 Maintenance
+- [Improved code for extensibility](https://github.com/RogerSelwyn/MS365-Mail/commit/0ef43488bcef321e7a3f23b5e6f6d5184fcbae21) - @RogerSelwyn
+
+### 🔖 Release
+- [Release v1.16.1](https://github.com/RogerSelwyn/MS365-Mail/commit/6defb444f77334565c8415489183338e1b631229) - @RogerSelwyn
+
+
+
+
 ## v1.16.0 (2026/12/11)
 ### ✨ Enhancements
 - [Add public client auth method](https://github.com/RogerSelwyn/MS365-Mail/commit/6ccfe6ff57d534f5c643e2887ea6f6b0f62a90cb) - @RogerSelwyn
