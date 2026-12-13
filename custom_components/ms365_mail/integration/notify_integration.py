@@ -3,10 +3,8 @@
 import logging
 
 from homeassistant.components.notify import (
-    ATTR_DATA,
-    ATTR_TARGET,
-    ATTR_TITLE,
     BaseNotificationService,
+    NotifyServiceArgument,
 )
 from homeassistant.core import HomeAssistant
 
@@ -63,19 +61,21 @@ class MS365EmailService(BaseNotificationService):
             )
             return
 
-        data = kwargs.get(ATTR_DATA)
+        data = kwargs.get(NotifyServiceArgument.DATA)
         if data is None:
-            kwargs.pop(ATTR_DATA)
+            kwargs.pop(NotifyServiceArgument.DATA)
 
         NOTIFY_SERVICE_BASE_SCHEMA(kwargs)
 
-        title = kwargs.get(ATTR_TITLE, "Notification from Home Assistant")
+        title = kwargs.get(
+            NotifyServiceArgument.TITLE, "Notification from Home Assistant"
+        )
 
-        if data and data.get(ATTR_TARGET, None):
-            if isinstance(data.get(ATTR_TARGET), list):
-                targets = data.get(ATTR_TARGET)
+        if data and data.get(NotifyServiceArgument.TARGET, None):
+            if isinstance(data.get(NotifyServiceArgument.TARGET), list):
+                targets = data.get(NotifyServiceArgument.TARGET)
             else:
-                targets = [data.get(ATTR_TARGET)]
+                targets = [data.get(NotifyServiceArgument.TARGET)]
         else:
             resp = await self.hass.async_add_executor_job(
                 self.account.get_current_user_data
