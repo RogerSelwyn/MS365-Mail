@@ -2,12 +2,7 @@
 
 import probatio
 
-from homeassistant.components.notify import (
-    ATTR_DATA,
-    ATTR_MESSAGE,
-    ATTR_TARGET,
-    ATTR_TITLE,
-)
+from homeassistant.components.notify import NotifyServiceArgument
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.selector import BooleanSelector
 from O365.mailbox import ExternalAudience  # pylint: disable=no-name-in-module, import-error
@@ -22,6 +17,7 @@ from .const_integration import (
     ATTR_FROM,
     ATTR_IMPORTANCE,
     ATTR_INTERNALREPLY,
+    ATTR_MESSAGE,
     ATTR_MESSAGE_IS_HTML,
     ATTR_PHOTOS,
     ATTR_SENDER,
@@ -76,7 +72,9 @@ MAIL_FOLDER_SCHEMA = {
 NOTIFY_SERVICE_DATA_SCHEMA = probatio.Schema(
     {
         probatio.Optional(ATTR_MESSAGE_IS_HTML, default=False): bool,
-        probatio.Optional(ATTR_TARGET): probatio.Any(cv.string, [cv.string]),
+        probatio.Optional(NotifyServiceArgument.TARGET): probatio.Any(
+            cv.string, [cv.string]
+        ),
         probatio.Optional(ATTR_SENDER): cv.string,
         probatio.Optional(ATTR_ZIP_ATTACHMENTS, default=False): bool,
         probatio.Optional(ATTR_ZIP_NAME): cv.string,
@@ -88,9 +86,9 @@ NOTIFY_SERVICE_DATA_SCHEMA = probatio.Schema(
 
 NOTIFY_SERVICE_BASE_SCHEMA = probatio.Schema(
     {
-        probatio.Optional(ATTR_TARGET, default=[]): [cv.string],
-        probatio.Optional(ATTR_TITLE, default=""): cv.string,
-        probatio.Optional(ATTR_DATA): NOTIFY_SERVICE_DATA_SCHEMA,
+        probatio.Optional(NotifyServiceArgument.TARGET, default=[]): [cv.string],
+        probatio.Optional(NotifyServiceArgument.TITLE, default=""): cv.string,
+        probatio.Optional(NotifyServiceArgument.DATA): NOTIFY_SERVICE_DATA_SCHEMA,
     }
 )
 
